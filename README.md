@@ -1,33 +1,58 @@
-# MeuSaldo — controle financeiro pessoal
+# MeuSaldo — Controle financeiro pessoal
 
-Projeto full stack para a avaliação de DSW. Permite que cada usuário gerencie entradas e despesas, consulte seu resumo financeiro e encerre meses. Depois do encerramento, as movimentações daquele mês não podem ser criadas, editadas ou excluídas.
+Projeto full stack desenvolvido para a avaliação de Desenvolvimento de Sistemas Web (DSW). O MeuSaldo permite que cada usuário organize suas entradas e despesas, acompanhe seu resumo financeiro e realize o fechamento mensal.
 
-## Tecnologias
-- Backend: Node.js, Express, arquitetura MVC e serviços de regras de negócio.
-- Banco relacional: MySQL/MariaDB.
-- ORM: Prisma ORM e `@prisma/client` fixados em `7.10.0`.
-- Autenticação: JWT e senhas com bcrypt.
-- Frontend: React, Vite e Tailwind CSS `4.3.0`.
+Após o encerramento de um mês, as movimentações daquele período ficam disponíveis apenas para consulta, não podendo ser criadas, editadas ou excluídas.
 
-> Importante: este é o código inicial do projeto. Antes da entrega, instale as dependências, execute os testes manuais e automatizados, confirme as versões no ambiente da escola e valide a publicação. Você também precisa compreender e conseguir explicar o código na apresentação individual.
+## Aplicação publicada
 
-## Requisitos
-- Node.js 20 ou superior recomendado.
-- MySQL ou MariaDB em execução.
+- **Frontend:** https://meusaldo-frontend.onrender.com/
+- **Backend/API:** https://meusaldo-g4rn.onrender.com
+- **Banco de dados:** TiDB Cloud (compatível com MySQL).
+
+## Tecnologias utilizadas
+
+**Backend**
+- Node.js
+- Express
+- Arquitetura MVC
+- Serviços para regras de negócio
+- JWT para autenticação
+- Bcrypt para hash de senhas
+
+**Banco de dados**
+- MySQL/MariaDB
+- Prisma ORM 7.10.0
+- `@prisma/client` 7.10.0
+
+**Frontend**
+- React
+- Vite
+- Tailwind CSS 4.3.0
+- Axios
+- Lucide React
+- Recharts
+
+## Requisitos para execução
+
+- Node.js em versão compatível com o `package.json` do projeto.
 - npm.
+- MySQL ou MariaDB em execução.
 
-## 1. Banco de dados
-Crie um banco vazio chamado `meusaldo` no MySQL/MariaDB.
+## 1. Configuração do banco de dados
 
-## 2. Backend
-No terminal:
+Crie um banco de dados vazio chamado `meusaldo` no MySQL/MariaDB.
+
+## 2. Configuração do backend
+
+No terminal, entre na pasta do backend:
 
 ```bash
 cd backend
 npm install
 ```
 
-Copie `.env.example` para `.env` e ajuste as variáveis:
+Copie o arquivo `.env.example` para `.env` e configure as variáveis de ambiente conforme sua instalação:
 
 ```env
 PORT=3000
@@ -42,60 +67,134 @@ JWT_EXPIRES_IN=1d
 CLIENT_URL=http://localhost:5173
 ```
 
-Gere o Prisma Client e aplique a primeira migration:
+Gere o Prisma Client e execute as migrations para criar as tabelas:
 
 ```bash
 npm run prisma:generate
 npm run prisma:migrate
+```
+
+Inicie o servidor:
+
+```bash
 npm run dev
 ```
 
-A API estará em `http://localhost:3000`. Verifique `http://localhost:3000/api/health`.
+A API estará disponível em:
 
-## 3. Frontend
-Em outro terminal:
+`http://localhost:3000`
+
+## 3. Configuração do frontend
+
+Abra outro terminal e entre na pasta do frontend:
 
 ```bash
 cd frontend
 npm install
 ```
 
-Copie `.env.example` para `.env` (o padrão já aponta para `http://localhost:3000/api`) e execute:
+Copie o arquivo `.env.example` para `.env` e configure a URL da API. No ambiente local, utilize:
+
+```env
+VITE_API_URL=http://localhost:3000/api
+```
+
+Inicie o frontend:
 
 ```bash
 npm run dev
 ```
 
-Abra o endereço indicado pelo Vite, normalmente `http://localhost:5173`.
+A aplicação estará disponível no endereço informado pelo Vite, normalmente:
 
-## Principais rotas
-- `POST /api/auth/register` — criar conta.
-- `POST /api/auth/login` — entrar.
-- `GET /api/auth/me` — usuário autenticado.
-- `GET /api/movimentacoes?mes=10&ano=2026` — listar movimentações do usuário.
-- `POST /api/movimentacoes` — criar entrada ou despesa.
-- `GET /api/movimentacoes/:id` — consultar uma movimentação própria.
-- `PUT /api/movimentacoes/:id` — editar movimentação própria.
-- `DELETE /api/movimentacoes/:id` — excluir movimentação própria.
-- `GET /api/dashboard?mes=10&ano=2026` — resumo do mês.
-- `GET /api/fechamentos` — listar fechamentos do usuário.
-- `POST /api/fechamentos` — encerrar mês com `{ "mes": 10, "ano": 2026 }`.
+`http://localhost:5173`
 
-Todas as rotas exceto cadastro, login e health exigem `Authorization: Bearer TOKEN`.
+## 4. Principais funcionalidades
 
-## Regra de negócio
-O backend verifica se o usuário encerrou o mês antes de criar, editar ou excluir uma movimentação. A verificação considera o usuário autenticado e o mês/ano da movimentação. Não é suficiente ocultar os botões no frontend.
+- Cadastro de usuários e autenticação.
+- Registro de entradas e despesas.
+- Edição e exclusão de movimentações.
+- Organização por categorias.
+- Filtro por tipo de movimentação e pesquisa.
+- Consulta do saldo, total de entradas e total de despesas.
+- Gráfico com a distribuição das movimentações.
+- Fechamento mensal.
+- Histórico de meses encerrados.
+- Proteção dos dados de cada usuário.
 
-## Segurança
-- Não envie o arquivo `.env` ao GitHub.
-- Use uma chave JWT longa e exclusiva fora do ambiente local.
-- O frontend guarda o token no `localStorage` para simplificar o projeto didático. Para um produto real, considere uma estratégia de sessão mais robusta.
-- O saldo é calculado a partir das movimentações; não é armazenado manualmente.
+## 5. Principais rotas da API
 
-## Antes de entregar
-- Testar registro, login e logout.
-- Testar CRUD e persistência no banco.
-- Testar usuário A tentando acessar dados do usuário B.
-- Testar uma movimentação aceita e uma bloqueada após fechamento mensal.
-- Validar variáveis de ambiente e CORS em produção.
-- Atualizar este README com os endereços reais de publicação e fontes de quaisquer componentes externos usados.
+| Método | Rota | Descrição |
+|---|---|---|
+| POST | `/api/auth/register` | Cadastro de usuário |
+| POST | `/api/auth/login` | Login |
+| GET | `/api/auth/me` | Consultar usuário autenticado |
+| GET | `/api/movimentacoes` | Listar movimentações |
+| POST | `/api/movimentacoes` | Criar movimentação |
+| GET | `/api/movimentacoes/:id` | Consultar movimentação |
+| PUT | `/api/movimentacoes/:id` | Editar movimentação |
+| DELETE | `/api/movimentacoes/:id` | Excluir movimentação |
+| GET | `/api/dashboard` | Consultar resumo financeiro |
+| GET | `/api/fechamentos` | Listar fechamentos |
+| POST | `/api/fechamentos` | Encerrar mês |
+
+As rotas protegidas exigem autenticação por meio do cabeçalho:
+
+`Authorization: Bearer TOKEN`
+
+As rotas de cadastro e login não exigem autenticação.
+
+## 6. Regra de negócio: fechamento mensal
+
+O sistema permite que o usuário encerre um mês.
+
+Após o encerramento:
+- As movimentações daquele mês podem continuar sendo consultadas.
+- Não é permitido cadastrar novas movimentações naquele período.
+- Não é permitido editar ou excluir movimentações daquele período.
+
+Essa validação é realizada no backend, considerando o usuário autenticado e o mês e ano da movimentação.
+
+## 7. Segurança
+
+- As senhas são armazenadas utilizando hash com bcrypt.
+- A autenticação utiliza JWT.
+- Cada usuário acessa somente suas próprias movimentações e fechamentos.
+- As variáveis de ambiente são utilizadas para configurações sensíveis.
+- O arquivo `.env` não deve ser enviado ao GitHub.
+- O token é armazenado no `localStorage` do navegador para autenticação no frontend.
+
+## 8. Testes e validação
+
+O projeto possui testes automatizados para funções auxiliares de valores e datas, executados pelo comando:
+
+```bash
+npm test
+```
+
+Também devem ser verificados os seguintes fluxos funcionais:
+
+- Cadastro e login de usuários.
+- Validação de campos obrigatórios.
+- Persistência das movimentações no banco de dados.
+- Criação, edição e exclusão de entradas e despesas.
+- Atualização do resumo financeiro.
+- Isolamento dos dados entre usuários.
+- Bloqueio de alterações após o fechamento mensal.
+- Funcionamento do frontend integrado à API.
+- Execução do build de produção.
+
+## 9. Publicação
+
+A aplicação está publicada utilizando o Render para hospedagem do frontend e backend, e o TiDB Cloud para o banco de dados.
+
+- **Frontend:** https://meusaldo-frontend.onrender.com/
+- **Backend/API:** https://meusaldo-g4rn.onrender.com
+- **Verificação da API:** https://meusaldo-g4rn.onrender.com/api/health
+- **Banco de dados:** TiDB Cloud.
+
+## 10. Observações
+
+Este projeto foi desenvolvido como atividade acadêmica para a avaliação de DSW. Seu objetivo é aplicar conhecimentos de desenvolvimento frontend e backend, integração com banco de dados, autenticação, organização de código e implementação de regras de negócio.
+
+Para executar o projeto em outro ambiente, é necessário instalar as dependências, configurar as variáveis de ambiente e preparar o banco de dados.
